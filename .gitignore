@@ -11,3 +11,4 @@ runs/
 *.heic
 *.mov
 .codex/
+tm7-*.json

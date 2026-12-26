@@ -37,3 +37,13 @@ Include direct cooling to 31 °C, a sham transfer between 31 °C baths and a fix
 ## Run record
 
 Keep the protocol revision, batch and run IDs, masses, firmware and app versions, operator actions, UTC start, monotonic elapsed time and clock alignment uncertainty alongside each raw export. Preserve failed runs. Keep recordings, device identifiers and credentials private.
+
+## From observations to a model
+
+For the water pilot start with a lumped energy balance,
+
+$$C_{\mathrm{eff}} \dot T = P_{\mathrm{in}} - K(T-T_{\mathrm{room}}) - L_v \dot m_{\mathrm{loss}}.$$
+
+In a passive, approximately well mixed, low-evaporation interval, the decay time estimates $C_{\mathrm{eff}}/K$. Estimating both parameters separately requires additional information. Compare masses and residuals before using a single time constant. If electrical power is eventually measured, account for motor and electronics consumption independently. A change in the sound spectrum with sugar concentration could motivate a viscosity study, but it needs calibration at controlled temperature and mixing speed.
+
+A fixed camera on the appliance display could provide time-stamped readings where app data are missing. Check recognition against manually transcribed frames, preserve ambiguous values as missing, and estimate rounding and display delay. Align phone and Mac recordings with common start and end events to estimate clock drift. Retain spectra where possible to avoid storing incidental conversations.

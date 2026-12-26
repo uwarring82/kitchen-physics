@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>TM7 · Lokale Kommunikation | Kitchen Physics</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153531;background:#f4f4ed;font:16px/1.5 system-ui}
+main{width:min(920px,94%);margin:3rem auto}h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.13;letter-spacing:-.04em;margin:.6rem 0 1rem}
+h2{font-size:1.12rem;margin:0 0 .65rem}p{margin:.5rem 0 1rem;max-width:76ch}
+header small{font-weight:750;letter-spacing:.18em;text-transform:uppercase}
+section{padding:clamp(14px,3vw,26px);background:white;border:1px solid #d5ded6;border-radius:12px;margin:1rem 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:12px}
+input,select,button{font:inherit;border:1px solid #8da49e;border-radius:6px;padding:.65rem;background:white;color:inherit;max-width:100%}
+input:not([type=checkbox]),select{display:block;width:100%;margin-top:5px}
+button{font-weight:650;cursor:pointer}button:disabled,fieldset:disabled{opacity:.55;cursor:default}
+.primary,[aria-pressed=true]{color:white;background:#125c50;border-color:#125c50}
+button:enabled:hover{box-shadow:0 0 0 2px #75bbae}
+label{font-weight:550;font-size:.95rem}fieldset{padding:0;margin:0;border:0;min-width:0}
+#cases,.actions{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.9rem 0}
+#cases button{flex:1;min-width:42px}
+#condition{background:#e5f3ed;padding:.9rem;border-radius:6px}
+#clock{font:600 1.7rem ui-monospace,monospace;font-variant-numeric:tabular-nums;margin-right:auto}
+#hint{font-weight:600;color:#8f4215}
+ol{padding-left:1.5rem;font-size:.95rem}li{margin-bottom:.4rem}footer{color:#425953;font-size:.9rem}
+</style>
+<main>
+<header><small>Kitchen Physics &nbsp; / &nbsp; TM7 · 01</small>
+<h1>Was kommt offline an?</h1>
+<p>Protokolliere ein neues Ereignis am TM7 oder iPhone und seine Ankunft auf der Gegenseite. Dieses Blatt funktioniert lokal. Es verbindet sich mit keinem Gerät.</p></header>
+<section>
+<fieldset id="setup">
+<h2>1 &nbsp; Geräte und Verbindung</h2>
+<div class="grid">
+<label>TM7-Firmware<input id="firmware" placeholder="Version"></label>
+<label>iOS<input id="ios" placeholder="Version"></label>
+<label>Cookidoo-App<input id="app" placeholder="Version"></label>
+<label>Abo oder Probeabo<select id="eligible"><option>unbekannt</option><option>ja</option><option>nein</option></select></label>
+</div>
+<div id="cases"></div>
+<p id="condition"></p>
+<label><input type="checkbox" id="verified"> Verbindung auf beiden Geräten geprüft, mobile Daten und Ausweichnetze ausgeschlossen</label>
+<p>Teste zuerst A, zuletzt A2. Bei C und D bleibt das lokale WLAN aktiv. Trenne den Internetzugang beider Geräte vor dem Ereignis. Ein gespeichertes Rezept oder ein laufender Countdown genügt als Nachweis nicht.</p>
+<h2>2 &nbsp; Einzelversuch</h2>
+<label>Ereignis<select id="event">
+<option>Gerät in der App erkannt</option><option>Offizielles Rezept am TM7 geöffnet</option>
+<option>Neuer Kochschritt in der App sichtbar</option><option>Neue Pause in der App sichtbar</option></select></label>
+<p id="instructions"></p>
+</fieldset>
+<div class="actions">
+<output id="clock">0,0 s</output>
+<button id="start" class="primary">Ereignis ausgelöst</button>
+<button id="seen" disabled>Ankunft markieren</button>
+</div>
+<p role="status" id="hint"></p>
+<label>Notiz zum Versuch<input id="notes" placeholder="z. B. verspätete Meldung nach Wiederverbindung"></label>
+<div class="actions"><button id="save" class="primary" disabled>Übernehmen</button>
+<button id="uncertain">Unklar</button><button id="missing">Nicht verfügbar</button></div>
+</section>
+<section>
+<h2>3 &nbsp; Messprotokoll · <span id="count">0</span></h2>
+<ol id="rows"></ol>
+<button id="download" disabled>JSON sichern</button>
+<p>Die Einträge bleiben bis zum Schließen oder Neuladen im Arbeitsspeicher. Sichere sie vorher. Keine Namen, Konten oder Netzwerkkennungen eintragen.</p>
+</section>
+<footer>60 s Beobachtungszeit · UTC und relative Klickzeiten · Messung einschließlich menschlicher Reaktionszeit. Den Mac während des Versuchs wach halten.</footer>
+</main>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const conditions={A:[1,1,1],B:[1,1,0],C:[1,0,1],D:[1,0,0],E:[0,0,1],F:[0,0,0],A2:[1,1,1]};
+const rows=[];
+let selected,active=null,arrival=null,timer,dirty=false;
+const now=()=>({utc:new Date().toISOString(),ms:performance.now()});
+function choose(id){
+  selected=id;
+  el('verified').checked=false;
+  for(const b of el('cases').children)b.setAttribute('aria-pressed',String(b.textContent===id));
+  el('condition').textContent=['WLAN','Internet','Bluetooth'].map((key,i)=>key+' '+(conditions[id][i]?'an':'aus')).join('   ·   ');
+}
+for(const id in conditions){
+  const button=document.createElement('button');
+  button.textContent=id;button.onclick=()=>choose(id);el('cases').append(button);
+}
+choose('A');
+function explain(){
+  el('instructions').textContent=[
+    'Öffne die Rezeptübergabe und prüfe die Erkennung getrennt von der Übertragung.',
+    'Wähle erst jetzt ein anderes offizielles Rezept. Markiere am Mac den Sendeversuch und dann das Öffnen genau dieses Rezepts.',
+    'Starte am TM7 einen beaufsichtigten Schritt von mindestens fünf Minuten. Prüfe den neuen Status in der App.',
+    'Pausiere am TM7 zu einem spontan gewählten Zeitpunkt. Prüfe, ob die App die Pause meldet.'
+  ][el('event').selectedIndex];
+}
+el('event').onchange=explain;explain();
+function tick(){
+  const elapsed=(arrival||now()).ms-active.ms;
+  el('clock').textContent=(elapsed/1000).toFixed(1).replace('.',',')+' s';
+  el('save').disabled=!arrival&&elapsed<60000;
+  el('save').textContent=arrival?'Ankunft übernehmen':'Keine Ankunft in 60 s';
+  el('hint').textContent=arrival?(elapsed>60000?'Ankunft nach dem Zeitfenster':'Ankunft markiert'):(elapsed>=60000?'Zeitfenster beendet':'Warte auf ein neues Signal …');
+}
+el('start').onclick=()=>{
+  active=now();el('setup').disabled=true;el('start').disabled=true;
+  el('seen').disabled=false;tick();timer=setInterval(tick,100);
+};
+el('seen').onclick=()=>{arrival=now();clearInterval(timer);el('seen').disabled=true;tick()};
+function add(outcome){
+  clearInterval(timer);
+  const event=el('event').value;
+  const [wifi,internet,bluetooth]=conditions[selected].map(Boolean);
+  const repeat=1+rows.filter(r=>r.run===selected&&r.event===event).length;
+  const verified=el('verified').checked;
+  const row={run:selected,repeat,firmware:el('firmware').value,ios:el('ios').value,app:el('app').value,
+    eligible:el('eligible').value,wifi,internet,bluetooth,condition_verified:verified,event,
+    source_utc:active?.utc??null,observed_utc:arrival?.utc??null,logged_utc:now().utc,
+    delay_s:arrival?(arrival.ms-active.ms)/1000:null,outcome,notes:el('notes').value};
+  rows.push(row);dirty=true;
+  const li=document.createElement('li');
+  li.textContent=selected+' · '+event+' · '+outcome+(arrival?' ('+row.delay_s.toFixed(2)+' s)':'')+
+    (verified?'':' · Verbindung ungeprüft')+(row.notes?' — '+row.notes:'');
+  el('rows').append(li);el('count').textContent=rows.length;
+  el('setup').disabled=false;el('download').disabled=false;el('start').disabled=false;
+  el('seen').disabled=true;el('save').disabled=true;el('save').textContent='Übernehmen';
+  el('notes').value='';el('hint').textContent='';el('clock').textContent='0,0 s';
+  active=arrival=null;
+}
+el('save').onclick=()=>add(arrival?(arrival.ms-active.ms<=60000?'observed':'late'):'absent within 60 s');
+el('uncertain').onclick=()=>add('uncertain');
+el('missing').onclick=()=>add('unavailable');
+el('download').onclick=()=>{
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify({schema:1,window_s:60,rows},null,2)],{type:'application/json'}));
+  link.download='tm7-'+Date.now()+'.json';link.click();dirty=false;
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+window.addEventListener('beforeunload',event=>{
+  if(dirty||active){event.preventDefault();event.returnValue=true}
+});
+</script>
+</html>

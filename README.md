@@ -24,6 +24,8 @@ This creates a private virtual environment, installs Bleak and offers a 60-secon
 
 ## What to try next
 
+For the TM7, open the downloaded [offline worksheet](tm7.html) on the Mac with `open tm7.html`. It times manual observations and exports JSON. Read the [trial controls](docs/tm7.md) first.
+
 | Question | Instrument or procedure | Evidence so far |
 | --- | --- | --- |
 | Can the Mac log the probe without the cloud? | [MEATER+ reader](kitchen_physics/meater.py) | Community frame format implemented. A local connection still needs verification. |
