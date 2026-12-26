@@ -1,0 +1,16 @@
+{
+  "id": "CHOC-01",
+  "revision": 1,
+  "status": "planning only",
+  "purpose": "Screen thermal histories before fixing a confirmatory protocol",
+  "material": "one lot of dark couverture, record exact formulation",
+  "nominal_batch_g": 300,
+  "stages": [
+    {"name": "common melt", "instrument": "TM7", "target_sample_C": 50, "mixing_setting": null, "duration_s": null},
+    {"name": "age", "instrument": "external bath A", "target_sample_C": 25, "duration_s": null},
+    {"name": "observe", "instrument": "external bath B", "target_sample_C": 31, "duration_s": null}
+  ],
+  "controls": ["direct cooling to final bath", "sham transfer", "fixed optical target"],
+  "observable": "fixed region intensity divided by reference patch intensity",
+  "before_confirmation": ["thermal settling criterion", "stationary reference", "match tolerance", "waiting time", "uncertainty band", "replicates", "observation window"]
+}

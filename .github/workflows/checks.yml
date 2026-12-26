@@ -1,0 +1,32 @@
+name: Logger checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  offline:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: '3.10'
+          - os: macos-latest
+            python: '3.12'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Replay synthetic readings and load the native backend without radio access
+        run: |
+          bash mac.sh demo --out runs/ci
+          .venv/bin/python -m kitchen_physics summary runs/ci
+          .venv/bin/python -c 'from bleak import BleakClient, BleakScanner'
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            .venv/bin/python -c 'from bleak.backends.corebluetooth.client import BleakClientCoreBluetooth'
+          fi
+      - run: .venv/bin/python -m unittest discover -s tests -v
