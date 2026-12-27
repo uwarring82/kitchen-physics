@@ -1,6 +1,8 @@
 # What can the TM7 exchange locally?
 
-**Evidence review, 26 December 2026. Hardware trials pending.** The sources below document Bluetooth proximity and accessory links. None provides a reproducible way for a Mac to read the TM7's own sensors, transfer a custom program or change cooking parameters directly over the LAN or Bluetooth. We have no measurements from a TM7 yet.
+**LAN and Bluetooth tests, 27 December 2026.** A TM7 answered pings from a Mac. HTTP and HTTPS timed out. One BLE signal weakened by at least 20 dB when the Mac moved from 20 cm to 4 m away from the TM7. The identifier disappeared when the owner switched off Bluetooth on the TM7 and did not return within the observation window after reactivation. Attribution remains uncertain. See the [German field notes](tm7-lan-2026-12-27.md#abstandsversuch-bei-eingeschaltetem-bluetooth). The phone trials below and the first sensor measurements remain open.
+
+**Evidence review, 26 December 2026.** The sources below document Bluetooth proximity and accessory links. None provides a reproducible way for a Mac to read the TM7's own sensors, transfer a custom program or change cooking parameters directly over the LAN or Bluetooth.
 
 Here, *local* means that a **new** event can travel between devices with internet access removed from both ends. A local connection to a separate probe, including a MEATER+, says nothing about the path used by the appliance.
 

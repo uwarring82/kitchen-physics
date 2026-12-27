@@ -2,7 +2,7 @@
 
 Can we tell two thermal histories apart when the kitchen appliance shows the same temperature? This project starts with a local thermometer, a phone and a Thermomix TM7. Its first application is a [Kovacs-inspired chocolate experiment](docs/experiments.md#3-does-chocolate-retain-a-measurable-thermal-history).
 
-**Status · 26 December 2026** — Software prototype. Tests use synthetic data, a published example frame and a simulated Bluetooth client. The first measurements on the physical MEATER+ and TM7 are pending.
+**Status · 27 December 2026** — A Mac reached a TM7 by ping on the home network. HTTP and HTTPS connection attempts timed out. A Bluetooth signal varied with distance to the TM7, but its source remains unconfirmed. The [LAN and Bluetooth field notes (German)](docs/tm7-lan-2026-12-27.md) record the checks and their limits. The first sensor readings from the physical MEATER+ and TM7 are still pending.
 
 [Research handoff · 27 December 2026](docs/handoff-2026-12-27.md) covers access to TM7 data, the accessory field test, Cookidoo events and the next offline trials.
 
