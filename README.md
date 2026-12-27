@@ -4,6 +4,8 @@ Can we tell two thermal histories apart when the kitchen appliance shows the sam
 
 **Status · 26 December 2026** — Software prototype. Tests use synthetic data, a published example frame and a simulated Bluetooth client. The first measurements on the physical MEATER+ and TM7 are pending.
 
+[Research handoff · 27 December 2026](docs/handoff-2026-12-27.md) covers access to TM7 data, the accessory field test, Cookidoo events and the next offline trials.
+
 ## Start on a Mac
 
 Use Python 3.10 or later. For the first command sequence the probe can stay in its dock.
