@@ -6,7 +6,11 @@ Can we tell two thermal histories apart when the kitchen appliance shows the sam
 
 [Research handoff · 27 December 2026](docs/handoff-2026-12-27.md) covers access to TM7 data, the accessory field test, Cookidoo events and the next offline trials.
 
-## Start on a Mac
+## Cookidoo trial on a Mac · 28 December 2026
+
+Run `bash cookidoo.sh` for a **simulation**. The first run installs the optional Python 3.12+ client in a separate environment. [German instructions for the account test](docs/cookidoo.md) cover the read-only check, the optional single private test creation and the independent iPhone and TM7 observations. This experiment uses the Cookidoo cloud. Live account verification is pending.
+
+## Start the MEATER+ logger on a Mac
 
 Use Python 3.10 or later. For the first command sequence the probe can stay in its dock.
 
